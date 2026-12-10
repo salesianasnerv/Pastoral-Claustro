@@ -1,0 +1,18 @@
+{
+  "name": "Sorteo · Pastoral Salesianas Nervión",
+  "short_name": "Sorteo",
+  "description": "Sorteo de números al azar para proyectar: rodillos, ruleta o bombo.",
+  "start_url": "./",
+  "scope": "./",
+  "id": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#0d3b46",
+  "theme_color": "#0d3b46",
+  "lang": "es",
+  "icons": [
+    {"src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+    {"src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
+    {"src": "icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
+}

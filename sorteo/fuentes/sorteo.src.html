@@ -5,6 +5,25 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Sorteo de Navidad</title>
 <meta name="claude:search" content="Página para hacer un sorteo de papeletas numeradas: se indica el número inicial, el final y los números excluidos, y se saca un ganador al azar. Tiene tres modos de sorteo (rodillos tipo tragaperras, ruleta y bombo rápido), historial de números premiados sin repetir y pantalla completa para proyectar. Estilo navideño en azul petróleo con el logo del colegio.">
+<meta name="theme-color" content="#0d3b46">
+<meta name="description" content="Sorteo de números al azar para proyectar: del número inicial al final, con excepciones. Rodillos, ruleta o bombo.">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Sorteo">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="es_ES">
+<meta property="og:site_name" content="Escuelas Salesianas María Auxiliadora · Nervión">
+<meta property="og:title" content="Sorteo · Pastoral Salesianas Nervión">
+<meta property="og:description" content="Saca los números premiados al azar: rodillos, ruleta o bombo. Para proyectar.">
+<meta property="og:url" content="https://pastoral-claustro.vercel.app/sorteo/">
+<meta property="og:image" content="https://pastoral-claustro.vercel.app/sorteo/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://pastoral-claustro.vercel.app/sorteo/og.jpg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Fira+Sans:wght@400;600;800;900&display=swap" rel="stylesheet">
 <style>
@@ -29,7 +48,7 @@ main{flex:1;display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:0;min-hei
 body.proy main{grid-template-columns:minmax(0,1fr)}
 body.proy aside{display:none}
 /* escenario */
-.stage{position:relative;background:radial-gradient(ellipse at 50% 30%,#0f5463 0%,var(--navy) 55%,var(--deep) 100%);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:safe center;gap:clamp(10px,2.2vh,24px);padding:clamp(18px,4vh,40px) 16px;overflow:hidden;min-height:520px}
+.stage{container-type:inline-size;position:relative;background:radial-gradient(ellipse at 50% 30%,#0f5463 0%,var(--navy) 55%,var(--deep) 100%);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:safe center;gap:clamp(10px,2.2vh,24px);padding:clamp(18px,4vh,40px) 16px;overflow:hidden;min-height:520px}
 .lights{position:absolute;inset:0;pointer-events:none}
 .lights i{position:absolute;width:6px;height:6px;border-radius:50%;background:#ffe9a8;box-shadow:0 0 10px 3px rgba(255,220,130,.6);animation:tw 2.6s infinite ease-in-out}
 @keyframes tw{50%{opacity:.25}}
@@ -39,19 +58,19 @@ body.proy aside{display:none}
 .view.act{display:flex}
 /* rodillos */
 .reels{display:flex;gap:clamp(6px,1.2vw,16px);padding:clamp(10px,1.6vw,20px);background:linear-gradient(#0b3a44,#062229);border-radius:22px;border:4px solid var(--nar);box-shadow:0 20px 50px rgba(0,0,0,.45),inset 0 0 0 3px rgba(255,255,255,.08)}
-.reel{--h:clamp(100px,24vh,260px);height:var(--h);width:calc(var(--h)*.72);overflow:hidden;border-radius:14px;background:linear-gradient(#dfe9ea,#fff 30%,#fff 70%,#dfe9ea);position:relative;box-shadow:inset 0 10px 18px rgba(0,0,0,.35),inset 0 -10px 18px rgba(0,0,0,.35)}
+.reel{--h:clamp(54px,min(24vh,calc((88cqw - 40px) / var(--n,4) / .8)),260px);height:var(--h);width:calc(var(--h)*.72);overflow:hidden;border-radius:14px;background:linear-gradient(#dfe9ea,#fff 30%,#fff 70%,#dfe9ea);position:relative;box-shadow:inset 0 10px 18px rgba(0,0,0,.35),inset 0 -10px 18px rgba(0,0,0,.35)}
 .strip{will-change:transform}
 .strip div{height:var(--h);display:flex;align-items:center;justify-content:center;font-weight:900;font-size:calc(var(--h)*.78);color:var(--navy);font-variant-numeric:tabular-nums;line-height:1}
 .reel.win{animation:glow .9s ease-in-out 3}
 @keyframes glow{50%{box-shadow:0 0 0 5px var(--lima),0 0 40px 10px rgba(181,189,0,.7)}}
 /* ruleta */
-.wheelbox{position:relative;width:min(48vh,82vw,640px);aspect-ratio:1}
+.wheelbox{position:relative;width:min(48vh,86cqw,640px);aspect-ratio:1}
 .wheelbox canvas{width:100%;height:100%;display:block;filter:drop-shadow(0 18px 30px rgba(0,0,0,.45))}
 .pointer{position:absolute;left:50%;top:-14px;transform:translateX(-50%);width:0;height:0;border-left:22px solid transparent;border-right:22px solid transparent;border-top:44px solid var(--nar);filter:drop-shadow(0 3px 3px rgba(0,0,0,.5));z-index:2}
 .hub{position:absolute;inset:41%;border-radius:50%;background:#fff;border:5px solid var(--nar);display:flex;align-items:center;justify-content:center;color:var(--navy);font-weight:900;font-size:clamp(12px,2vh,24px);text-align:center;line-height:1.05}
 /* bombo rápido */
-.ball{width:min(40vh,70vw);aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 34% 30%,#fff 0%,#f3f7f7 35%,#c9d8da 72%,#8fa9ad 100%);display:flex;align-items:center;justify-content:center;box-shadow:0 24px 50px rgba(0,0,0,.5);border:8px solid var(--teal)}
-.ball span{font-weight:900;color:var(--navy);font-size:min(13vh,20vw);font-variant-numeric:tabular-nums;line-height:1}
+.ball{width:min(40vh,72cqw);aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 34% 30%,#fff 0%,#f3f7f7 35%,#c9d8da 72%,#8fa9ad 100%);display:flex;align-items:center;justify-content:center;box-shadow:0 24px 50px rgba(0,0,0,.5);border:8px solid var(--teal)}
+.ball span{font-weight:900;color:var(--navy);font-size:min(13vh,calc(64cqw / var(--n,4)));font-variant-numeric:tabular-nums;line-height:1}
 .ball.roll{animation:wob .18s infinite alternate}
 @keyframes wob{from{transform:rotate(-4deg) scale(.98)}to{transform:rotate(4deg) scale(1.02)}}
 .ball.win{animation:pop .6s ease-out;border-color:var(--lima)}
@@ -62,10 +81,10 @@ body.proy aside{display:none}
 .modes{z-index:1;display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
 .modes button{background:rgba(255,255,255,.08);color:#fff;border-color:rgba(255,255,255,.35)}
 .modes button.on{background:#fff;color:var(--navy);border-color:#fff}
-.banner{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) scale(.6);opacity:0;pointer-events:none;z-index:5;background:#fff;color:var(--navy);border-radius:28px;padding:clamp(18px,3vh,34px) clamp(28px,5vw,70px);text-align:center;box-shadow:0 30px 80px rgba(0,0,0,.6);border:8px solid var(--lima);transition:.45s cubic-bezier(.2,1.4,.4,1)}
+.banner{max-width:94cqw;position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) scale(.6);opacity:0;pointer-events:none;z-index:5;background:#fff;color:var(--navy);border-radius:28px;padding:clamp(18px,3vh,34px) clamp(28px,5vw,70px);text-align:center;box-shadow:0 30px 80px rgba(0,0,0,.6);border:8px solid var(--lima);transition:.45s cubic-bezier(.2,1.4,.4,1)}
 .banner.show{opacity:1;transform:translate(-50%,-50%) scale(1);pointer-events:auto}
 .banner p{margin:0;font-weight:800;font-size:clamp(18px,2.4vw,30px);color:var(--teal)}
-.banner b{display:block;font-weight:900;font-size:clamp(90px,20vh,220px);line-height:1;font-variant-numeric:tabular-nums;margin:6px 0}
+.banner b{display:block;font-weight:900;font-size:clamp(56px,min(20vh,calc(70cqw / var(--n,4) * 1.6)),220px);line-height:1;font-variant-numeric:tabular-nums;margin:6px 0}
 .banner small{display:block;font-size:15px;color:#5f7a80;margin-top:6px}
 #confetti{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:6}
 /* panel */
@@ -93,7 +112,9 @@ button.danger{border-color:#b3261e;color:#b3261e}
 .lastwin{display:none;z-index:1;gap:10px;flex-wrap:wrap;justify-content:center}
 body.proy .lastwin{display:flex}
 .lastwin span{background:rgba(255,255,255,.12);border-radius:999px;padding:4px 14px;font-weight:600}
-@media(max-width:860px){main{grid-template-columns:minmax(0,1fr)}aside{border-left:0;border-top:1px solid #c9d6d8}.stage{min-height:460px}}
+@media(max-width:860px){main{grid-template-columns:minmax(0,1fr)}aside{border-left:0;border-top:1px solid #c9d6d8;overflow:visible}.stage{min-height:min(560px,calc(100svh - 120px))}}
+@media(max-width:600px){header{gap:8px 12px;padding:8px 12px;border-bottom-width:4px}header img{height:40px}header h1{flex-basis:100%;order:3;font-size:24px}.hbtns{margin-left:auto;gap:6px}.hbtns button{min-height:38px;padding:4px 10px;font-size:13px}.go{padding:10px 34px;min-height:56px}.modes button{font-size:14px;padding:4px 10px}aside{padding:14px}}
+@media(max-height:500px) and (orientation:landscape){header{padding:4px 12px}header img{height:34px}header h1{font-size:22px;flex-basis:auto}.hbtns button{min-height:34px;padding:2px 10px;font-size:13px}.stage{min-height:calc(100svh - 50px);gap:8px;padding:10px}.prize{font-size:20px}}
 @media(prefers-reduced-motion:reduce){.lights i,.ball.roll,.reel.win{animation:none}}
 </style>
 </head>
@@ -206,7 +227,7 @@ function fanfare(){const a=audio();if(!a)return;[523,659,784,1047].forEach((f,i)
 
 // ---- rodillos
 function buildReels(){if(busy)return;const last=st.hist.length?st.hist[st.hist.length-1].s:'';
-  $('reels').innerHTML=Array.from({length:digits},(_,i)=>'<div class="reel"><div class="strip">'+Array.from({length:60},(_,k)=>'<div>'+(k%10)+'</div>').join('')+'</div></div>').join('');
+  $('reels').style.setProperty('--n',digits);$('stage').style.setProperty('--n',digits);$('reels').innerHTML=Array.from({length:digits},(_,i)=>'<div class="reel"><div class="strip">'+Array.from({length:60},(_,k)=>'<div>'+(k%10)+'</div>').join('')+'</div></div>').join('');
   [...$('reels').children].forEach((r,i)=>{const d=last&&last.length===digits?+last[i]:0;r.firstChild.style.transform='translateY(-'+(d*100/60)+'%)';r.dataset.d=d})}
 function spinReels(n){return new Promise(res=>{const s=pad(n),reels=[...$('reels').children];let done=0;
   const tk=setInterval(()=>tick(700+rnd(400),.03,.08),70);
@@ -293,6 +314,7 @@ $('lights').innerHTML=Array.from({length:34},(_,i)=>'<i style="left:'+((i*29.3)%
 const ro=new ResizeObserver(()=>{if(st.modo==='wheel'&&!busy)drawWheel()});ro.observe($('stage'));
 document.title=st.titulo||'Sorteo';
 recalc();setMode(st.modo);
+if('serviceWorker' in navigator&&location.protocol==='https:')addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 if(document.fonts)document.fonts.ready.then(()=>{if(st.modo==='wheel')drawWheel()});
 }
 </script>
