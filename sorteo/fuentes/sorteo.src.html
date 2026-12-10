@@ -112,6 +112,16 @@ button.danger{border-color:#b3261e;color:#b3261e}
 .lastwin{display:none;z-index:1;gap:10px;flex-wrap:wrap;justify-content:center}
 body.proy .lastwin{display:flex}
 .lastwin span{background:rgba(255,255,255,.12);border-radius:999px;padding:4px 14px;font-weight:600}
+.acta-btn{width:100%;margin-top:12px;background:var(--teal);color:#fff;font-size:16px}
+.acta-btn:disabled{opacity:.45;cursor:default}
+.modal{position:fixed;inset:0;background:rgba(8,42,51,.82);z-index:50;display:flex;align-items:center;justify-content:center;padding:16px}
+.modal[hidden]{display:none}
+.mbox{background:#fff;border-radius:18px;padding:18px;max-width:min(560px,100%);max-height:100%;overflow:auto;display:flex;flex-direction:column;gap:12px}
+.mbox h2{margin:0;color:var(--teal);font-size:20px}
+.mbox img{width:100%;height:auto;border:1px solid #c9d6d8;border-radius:8px}
+.mb{margin:0}.abtn{display:inline-flex;align-items:center;min-height:44px;padding:6px 14px;border-radius:10px;background:var(--teal);color:#fff;font-weight:600;text-decoration:none;font-size:14px}
+#printArea{display:none}
+@media print{@page{size:A4;margin:0}body>*{display:none!important}#printArea{display:block!important}#printArea img{width:210mm;height:297mm;display:block}}
 @media(max-width:860px){main{grid-template-columns:minmax(0,1fr)}aside{border-left:0;border-top:1px solid #c9d6d8;overflow:visible}.stage{min-height:min(560px,calc(100svh - 120px))}}
 @media(max-width:600px){header{gap:8px 12px;padding:8px 12px;border-bottom-width:4px}header img{height:40px}header h1{flex-basis:100%;order:3;font-size:24px}.hbtns{margin-left:auto;gap:6px}.hbtns button{min-height:38px;padding:4px 10px;font-size:13px}.go{padding:10px 34px;min-height:56px}.modes button{font-size:14px;padding:4px 10px}aside{padding:14px}}
 @media(max-height:500px) and (orientation:landscape){header{padding:4px 12px}header img{height:34px}header h1{font-size:22px;flex-basis:auto}.hbtns button{min-height:34px;padding:2px 10px;font-size:13px}.stage{min-height:calc(100svh - 50px);gap:8px;padding:10px}.prize{font-size:20px}}
@@ -172,10 +182,19 @@ body.proy .lastwin{display:flex}
     <div>
       <h2>Números premiados</h2>
       <ol id="hist"></ol>
+      <button id="bActa" class="acta-btn" disabled>Descargar resultados</button>
       <div class="btns"><button id="bUndo">Anular el último</button><button id="bReset" class="danger">Empezar de nuevo</button></div>
     </div>
   </aside>
 </main>
+<div class="modal" id="modal" hidden role="dialog" aria-modal="true" aria-labelledby="mTit">
+  <div class="mbox">
+    <h2 id="mTit">Resultados del sorteo</h2>
+    <img id="actaImg" alt="Hoja con los números premiados">
+    <div class="btns mb"><a id="aPng" class="abtn" download="resultados-sorteo.png">Descargar imagen</a><button id="bPdf">Imprimir o guardar en PDF</button><button id="bCerrar">Cerrar</button></div>
+  </div>
+</div>
+<div id="printArea"></div>
 <script>
 {
 const $=id=>document.getElementById(id);
@@ -214,7 +233,7 @@ function recalc(){
   $('sub').textContent=pool.length?'Del '+pad(d)+' al '+pad(h)+(s.size?' · sin '+s.size.toLocaleString('es-ES')+' excluidos':''):'';
   renderHist();buildReels();if(st.modo==='wheel'&&!busy)prepWheel();
 }
-function renderHist(){
+function renderHist(){$('bActa').disabled=!st.hist.length;
   $('hist').innerHTML=st.hist.length?st.hist.map(x=>'<li><span>'+esc(x.p)+' · '+esc(x.t)+'</span><b>'+esc(x.s)+'</b></li>').join(''):'<p class="empty">Todavía no ha salido ningún número.</p>';
   $('lastwin').innerHTML=st.hist.map(x=>'<span>'+esc(x.p)+': '+esc(x.s)+'</span>').join('');
 }
@@ -277,9 +296,58 @@ async function draw(){if(busy||!pool.length)return;busy=true;$('go').disabled=tr
   busy=false;recalc()}
 $('go').onclick=draw;
 $('banner').onclick=()=>$('banner').classList.remove('show');
-document.addEventListener('keydown',e=>{if(e.target.closest('input,textarea,[contenteditable]'))return;
+document.addEventListener('keydown',e=>{if(!$('modal').hidden){if(e.key==='Escape')$('modal').hidden=true;return}if(e.target.closest('input,textarea,[contenteditable]'))return;
   if(e.key===' '||e.key==='Enter'){e.preventDefault();if($('banner').classList.contains('show'))$('banner').classList.remove('show');else draw()}
   if(e.key==='Escape')$('banner').classList.remove('show')});
+
+
+// ---- hoja de resultados (A4, 1240×1754)
+function rr(x,X,Y,W,H,R){x.beginPath();x.moveTo(X+R,Y);x.arcTo(X+W,Y,X+W,Y+H,R);x.arcTo(X+W,Y+H,X,Y+H,R);x.arcTo(X,Y+H,X,Y,R);x.arcTo(X,Y,X+W,Y,R);x.closePath()}
+function fit(x,t,max,font){let f=font;x.font=f.replace('$',max);let sz=max;while(x.measureText(t).width>1040&&sz>20){sz-=2;x.font=f.replace('$',sz)}return sz}
+async function acta(){
+  try{await Promise.all(['900 60px "Fira Sans"','800 40px "Fira Sans"','600 30px "Fira Sans"','400 26px "Fira Sans"'].map(f=>document.fonts.load(f)))}catch(e){}
+  const W=1240,H=1754,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');
+  x.fillStyle='#fff';x.fillRect(0,0,W,H);
+  // confeti y estrellas de adorno en los márgenes
+  const cc=['#b5bd00','#d6964b','#007d93','#5fc3d4'];for(let i=0;i<70;i++){const side=i%2,px=side?W-20-((i*37)%70):20+((i*53)%70),py=60+((i*137)%(H-260)),a=(i*0.7)%3;
+    x.save();x.translate(px,py);x.rotate(a);x.globalAlpha=.75;x.fillStyle=cc[i%4];x.fillRect(-8,-3,16,6);x.restore()}
+  const star=(sx,sy,r,col)=>{x.save();x.translate(sx,sy);x.fillStyle=col;x.beginPath();for(let k=0;k<8;k++){const rad=k%2?r*.28:r,an=k*Math.PI/4;x.lineTo(Math.cos(an)*rad,Math.sin(an)*rad)}x.closePath();x.fill();x.restore()};
+  [[150,150,26,'#d6964b'],[1090,170,30,'#b5bd00'],[200,330,16,'#b5bd00'],[1050,360,18,'#d6964b']].forEach(a=>star(...a));
+  x.globalAlpha=1;
+  // logo
+  const lg=document.querySelector('header img');const lw=620,lh=lw*lg.naturalHeight/lg.naturalWidth;x.drawImage(lg,(W-lw)/2,70,lw,lh);
+  let y=70+lh+40;x.fillStyle='#007d93';x.fillRect(0,y,W,10);y+=90;
+  x.textAlign='center';x.fillStyle='#0d3b46';const tt=st.titulo||'Sorteo';fit(x,tt,72,'900 $px "Fira Sans"');x.fillText(tt,W/2,y);
+  y+=62;x.font='800 36px "Fira Sans"';x.fillStyle='#b5bd00';x.fillText('Números premiados',W/2,y);
+  y+=50;const hoy=new Date();x.font='400 26px "Fira Sans"';x.fillStyle='#5f7a80';
+  x.fillText('Sevilla, '+hoy.toLocaleDateString('es-ES',{weekday:'long',day:'numeric',month:'long',year:'numeric'}),W/2,y);
+  // tarjetas
+  const n=st.hist.length,top=y+50,bottom=H-250,gap=22,ch=Math.min(190,(bottom-top-gap*(n-1))/n);y=top+Math.max(0,(bottom-top-(ch*n+gap*(n-1)))/2);
+  const cols=['#007d93','#0d3b46','#d6964b','#b5bd00'];
+  st.hist.forEach((h,i)=>{const X=110,Wc=W-220;
+    x.fillStyle='#eef6f6';rr(x,X,y,Wc,ch,24);x.fill();
+    x.fillStyle=cols[i%4];rr(x,X,y,22,ch,11);x.fill();
+    const big=Math.min(ch*.62,120);
+    x.textAlign='left';x.textBaseline='middle';x.fillStyle='#007d93';x.font='800 '+Math.min(ch*.24,40)+'px "Fira Sans"';
+    let pl=h.p;while(x.measureText(pl).width>Wc-120-big*3.2&&pl.length>4)pl=pl.slice(0,-2)+'…';x.fillText(pl,X+60,y+ch/2);
+    // boleto con número
+    x.font='900 '+big+'px "Fira Sans"';const nw=x.measureText('0'.repeat(digits)).width+70,bx=X+Wc-40-nw,bh=ch*.74,by=y+(ch-bh)/2;
+    x.fillStyle='#fff';rr(x,bx,by,nw,bh,18);x.fill();x.lineWidth=5;x.strokeStyle='#b5bd00';x.stroke();
+    x.fillStyle='#0d3b46';x.textAlign='center';x.fillText(h.s,bx+nw/2,y+ch/2+big*.04);
+    x.textBaseline='alphabetic';y+=ch+gap});
+  // pie
+  const d=Math.floor(+st.desde),hh=Math.floor(+st.hasta),ex=parseExc(st.exc).s.size;
+  x.textAlign='center';x.fillStyle='#0d3b46';x.font='600 26px "Fira Sans"';
+  x.fillText('Papeletas del '+pad(d)+' al '+pad(hh)+(ex?' · '+ex.toLocaleString('es-ES')+' números no entraron':'')+(st.norep?' · sin repetir premiados':''),W/2,H-170);
+  x.font='400 22px "Fira Sans"';x.fillStyle='#5f7a80';x.fillText('Números sacados al azar · '+n+(n===1?' premio':' premios'),W/2,H-130);
+  x.fillStyle='#007d93';x.fillRect(0,H-90,W,90);x.fillStyle='#fff';x.font='600 26px "Fira Sans"';x.fillText('Escuelas Salesianas María Auxiliadora · Nervión (Sevilla)',W/2,H-36);
+  return c.toDataURL('image/png')}
+$('bActa').onclick=async()=>{if(!st.hist.length)return;const url=await acta();$('actaImg').src=url;$('aPng').href=url;
+  $('aPng').download=(st.titulo||'sorteo').normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^\w]+/g,'-').toLowerCase()+'-premiados.png';
+  $('printArea').innerHTML='<img src="'+url+'" alt="">';$('modal').hidden=false;$('bCerrar').focus()};
+$('bCerrar').onclick=()=>{$('modal').hidden=true};
+$('modal').onclick=e=>{if(e.target===$('modal'))$('modal').hidden=true};
+$('bPdf').onclick=()=>{try{window.print()}catch(e){}};
 
 // ---- confeti
 function confetti(){if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;const cv=$('confetti'),x=cv.getContext('2d'),r=cv.getBoundingClientRect();cv.width=r.width;cv.height=r.height;
