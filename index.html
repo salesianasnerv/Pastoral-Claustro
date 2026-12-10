@@ -171,6 +171,9 @@
   .tile.azul { --accent: var(--azul); }
   .tile.verde { --accent: var(--verde); }
   .tile.naranja { --accent: var(--naranja); }
+  .tile.destacado { --accent: var(--naranja-hover); background: var(--naranja); border-color: var(--naranja); }
+  .tile.destacado .tile-title, .tile.destacado .tile-desc, .tile.destacado .tile-go { color: #fff; }
+  .tile.destacado:hover { background: var(--naranja-hover); }
 
   .tile-icon { font-size: 2rem; line-height: 1; margin-bottom: 0.3rem; }
 
@@ -386,6 +389,7 @@
         <li><b>Adviento 2026:</b> campaña «Presente», Buenos días y celebraciones.</li>
         <li><b>Angelito Burlón:</b> cuento, vídeo y proyectos de Adviento (Infantil y 1.º a 3.º de Primaria).</li>
         <li><b>Sorteo:</b> sacar números premiados al azar para proyectar (rifas, papeletas…).</li>
+        <li><b>Generador de papeletas:</b> papeletas numeradas en PDF, con o sin matriz, enteras o por lotes.</li>
       </ul>
     </details>
     <details class="info-bloque">
@@ -457,7 +461,14 @@
       titulo: 'Sorteo',
       desc: 'Saca números premiados al azar: del número inicial al final, con excepciones. Rodillos, ruleta o bombo, para proyectar.',
       url: 'sorteo/',
-      color: 'naranja'
+      color: 'azul'
+    },
+    {
+      icono: '🎫',
+      titulo: 'Generador de papeletas',
+      desc: 'Papeletas numeradas con el estilo del colegio: elige los números, cambia los textos, añade logos de otras entidades y descarga el PDF entero o por lotes.',
+      url: 'papeletas/',
+      color: 'destacado'
     },
     {
       icono: '➕',

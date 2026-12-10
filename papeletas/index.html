@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Generador de papeletas</title>
+<meta name="description" content="Crea papeletas numeradas para sorteos con el estilo del colegio: elige los números, cambia los textos, añade logos de entidades colaboradoras y descarga el PDF entero o por lotes.">
+<meta name="theme-color" content="#0d3b46">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Papeletas">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="es_ES">
+<meta property="og:site_name" content="Escuelas Salesianas María Auxiliadora · Nervión">
+<meta property="og:title" content="Generador de papeletas · Pastoral Salesianas Nervión">
+<meta property="og:description" content="Papeletas numeradas para sorteos, con matriz o sin ella, listas para imprimir en A4.">
+<meta property="og:url" content="https://pastoral-claustro.vercel.app/papeletas/">
+<meta property="og:image" content="https://pastoral-claustro.vercel.app/papeletas/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://pastoral-claustro.vercel.app/papeletas/og.jpg">
+<style>
+@font-face{font-family:"Fira Sans";font-weight:400;src:url(FiraSans-Regular.ttf)}
+@font-face{font-family:"Fira Sans";font-weight:400;font-style:italic;src:url(FiraSans-Italic.ttf)}
+@font-face{font-family:"Fira Sans";font-weight:600;src:url(FiraSans-SemiBold.ttf)}
+@font-face{font-family:"Fira Sans";font-weight:700;src:url(FiraSans-Bold.ttf)}
+@font-face{font-family:"Fira Sans";font-weight:800;src:url(FiraSans-ExtraBold.ttf)}
+:root{--teal:#007d93;--navy:#0d3b46;--lima:#b5bd00;--nar:#d6964b;--paper:#eef6f6;--line:#c9d6d8;--muted:#5f7a80;color-scheme:light}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--paper);color:var(--navy);font:16px/1.5 "Fira Sans",system-ui,sans-serif;overflow-x:clip}
+header{background:#fff;display:flex;align-items:center;gap:12px 20px;padding:10px max(3vw,14px);border-bottom:6px solid var(--teal);flex-wrap:wrap}
+header img{height:clamp(40px,6vw,64px);width:auto;display:block}
+header h1{margin:0;font-weight:800;font-size:clamp(24px,3.2vw,40px);line-height:1.05;flex:1 1 260px}
+header a{color:var(--teal);font-weight:600}
+main{display:grid;grid-template-columns:minmax(0,1fr) 400px;align-items:start}
+.prev{position:sticky;top:0;padding:clamp(16px,3vw,36px);display:flex;flex-direction:column;gap:16px;align-items:center}
+.prev h2,.panel h2{margin:0;font-size:19px;color:var(--teal);font-weight:800}
+.cardwrap{width:100%;max-width:820px;background:#fff;border-radius:16px;padding:14px;box-shadow:0 10px 30px rgba(13,59,70,.12)}
+#cv1{width:100%;height:auto;display:block}
+.pagewrap{display:flex;gap:16px;align-items:flex-start;width:100%;max-width:820px}
+#cv2{width:min(230px,38%);height:auto;background:#fff;box-shadow:0 6px 18px rgba(13,59,70,.15);border-radius:4px;flex:none}
+.pagewrap p{margin:0;font-size:15px;color:var(--muted)}
+.panel{background:#fff;border-left:1px solid var(--line);padding:18px;display:flex;flex-direction:column;gap:22px;min-height:100%}
+fieldset{border:0;margin:0;padding:0;display:flex;flex-direction:column;gap:10px}
+legend{font-size:19px;color:var(--teal);font-weight:800;padding:0;margin-bottom:8px}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+label{display:block;font-weight:600;font-size:14px}
+input[type=text],input[type=number]{width:100%;font:inherit;font-size:16px;padding:9px 10px;border:2px solid var(--line);border-radius:10px;color:var(--navy);background:#fff;margin-top:3px}
+input:focus-visible,button:focus-visible,.file:focus-within{outline:3px solid var(--nar);outline-offset:2px}
+.chk{display:flex;gap:10px;align-items:flex-start;font-weight:600}
+.chk input{width:22px;height:22px;accent-color:var(--teal);margin:1px 0 0}
+.chk small{display:block;font-weight:400;color:var(--muted);font-size:13px}
+.hint{font-size:13px;color:var(--muted);margin:0}
+button,.file{font:inherit;cursor:pointer;border-radius:10px;border:2px solid var(--teal);background:#fff;color:var(--navy);min-height:44px;padding:6px 14px;font-weight:600;font-size:15px}
+.big{background:var(--nar);border-color:var(--nar);color:#fff;font-size:18px;font-weight:800;min-height:54px;width:100%}
+.big:hover{background:#c4823a}
+button:disabled{opacity:.5;cursor:default}
+.file{display:inline-flex;align-items:center;gap:8px;position:relative}
+.file input{position:absolute;inset:0;opacity:0;cursor:pointer}
+.logos{display:flex;flex-wrap:wrap;gap:8px}
+.logo{display:flex;align-items:center;gap:6px;border:2px solid var(--line);border-radius:10px;padding:4px 4px 4px 8px;background:#fff}
+.logo img{height:34px;width:auto;max-width:130px;object-fit:contain}
+.logo button{min-height:34px;padding:0 10px;border-color:var(--line);color:var(--muted)}
+.lotes{display:flex;flex-direction:column;gap:6px}
+.lote{display:flex;justify-content:space-between;align-items:center;gap:10px;background:var(--paper);border-radius:10px;padding:6px 6px 6px 12px;font-weight:600}
+.lote small{font-weight:400;color:var(--muted)}
+.lote button{min-height:38px;font-size:14px;background:#fff}
+.lote button.ok{border-color:var(--lima)}
+#msg{font-weight:600;color:var(--teal);min-height:1.5em;margin:0}
+.err{color:#b3261e!important}
+.tools{display:flex;gap:8px;flex-wrap:wrap}
+.tools button{font-size:14px;min-height:40px}
+@media(max-width:960px){main{grid-template-columns:minmax(0,1fr)}.prev{position:static}.panel{border-left:0;border-top:1px solid var(--line)}}
+@media(max-width:600px){header{padding:8px 12px;border-bottom-width:4px}header h1{flex-basis:100%;font-size:24px}.prev{padding:14px}.cardwrap{padding:8px}.pagewrap{flex-direction:column}#cv2{width:60%}.panel{padding:14px}}
+</style>
+</head>
+<body>
+<header>
+  <img id="logoCole" src="logo.png" alt="Salesianas Nervión · Sevilla. Escuelas Salesianas María Auxiliadora">
+  <h1>Generador de papeletas</h1>
+  <a href="../sorteo/">Ir al sorteo</a>
+</header>
+<main>
+  <section class="prev" aria-label="Vista previa">
+    <h2 id="prevTit">Vista previa de la papeleta</h2>
+    <div class="cardwrap"><canvas id="cv1" width="1600" height="905" aria-label="Papeleta de muestra"></canvas></div>
+    <div class="pagewrap"><canvas id="cv2" width="630" height="891" aria-label="Folio A4 con 10 papeletas"></canvas>
+      <p id="pageInfo"></p></div>
+  </section>
+  <form class="panel" id="f" autocomplete="off">
+    <fieldset>
+      <legend>Números</legend>
+      <div class="row">
+        <label>Desde el nº<input type="number" id="desde" min="0" inputmode="numeric"></label>
+        <label>Hasta el nº<input type="number" id="hasta" min="0" inputmode="numeric"></label>
+      </div>
+      <label>Papeletas por lote<input type="number" id="lote" min="10" step="10" inputmode="numeric"></label>
+      <p class="hint">Cada folio A4 lleva 10 papeletas, numeradas por orden (el folio 1 lleva de la 1.ª a la 10.ª). Deja el lote vacío si quieres un solo documento con todas.</p>
+    </fieldset>
+    <fieldset>
+      <legend>Matriz</legend>
+      <label class="chk"><input type="checkbox" id="matriz"><span>Con matriz (el resguardo que se queda el colegio)<small>Lleva el mismo número, la fecha y el precio. Sin matriz, la papeleta ocupa todo el ancho.</small></span></label>
+      <label>Texto de la matriz<input type="text" id="mtit" maxlength="40"></label>
+    </fieldset>
+    <fieldset>
+      <legend>Textos</legend>
+      <label>Título<input type="text" id="titulo" maxlength="50"></label>
+      <label>Premio<input type="text" id="premio" maxlength="80"></label>
+      <label>Detalle del premio<input type="text" id="premio2" maxlength="110"></label>
+      <div class="row">
+        <label>Etiqueta de la fecha<input type="text" id="fecha_et" maxlength="30"></label>
+        <label>Fecha<input type="text" id="fecha" maxlength="30"></label>
+      </div>
+      <div class="row">
+        <label>Etiqueta del precio<input type="text" id="precio_et" maxlength="20"></label>
+        <label>Precio<input type="text" id="precio" maxlength="12"></label>
+      </div>
+      <label>Lema (pie de la papeleta)<input type="text" id="lema" maxlength="110"></label>
+      <p class="hint">Si dejas un texto vacío, no aparece.</p>
+    </fieldset>
+    <fieldset>
+      <legend>Entidades colaboradoras</legend>
+      <label>Texto delante de los logos<input type="text" id="colabora" maxlength="30"></label>
+      <div class="logos" id="logos"></div>
+      <label class="file">+ Añadir logo<input type="file" id="fLogo" accept="image/png,image/jpeg,image/webp,image/svg+xml" multiple></label>
+      <p class="hint">Mejor en PNG con fondo transparente. El logo del colegio va siempre, completo y con sus colores.</p>
+    </fieldset>
+    <fieldset>
+      <legend>Descargar</legend>
+      <button type="button" class="big" id="bTodo">Descargar PDF</button>
+      <div class="lotes" id="lotes"></div>
+      <p id="msg" role="status"></p>
+      <p class="hint">Imprime a tamaño real (100 %, no «ajustar a la página»). Las marcas negras de los márgenes indican por dónde cortar.</p>
+    </fieldset>
+    <div class="tools">
+      <button type="button" id="bEjemplo">Cargar ejemplo RedMadre</button>
+      <button type="button" id="bLimpiar">Textos en blanco</button>
+    </div>
+  </form>
+</main>
+<script src="jspdf.umd.min.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id);
+const KEY='papeletas-nervion-v1';
+const EJEMPLO={desde:1,hasta:1000,lote:100,matriz:true,mtit:'Sorteo de Navidad',titulo:'SORTEO DE NAVIDAD',premio:'3 sorteos con la misma papeleta',premio2:'En cada uno se sortea una cesta de chocolatinas y chuches',fecha_et:'FECHA DEL SORTEO',fecha:'11 de diciembre',precio_et:'PRECIO',precio:'1 €',colabora:'Colabora con',lema:'Esta Navidad transforma tu euro en carros de bebé y cunas'};
+const CAMPOS=['desde','hasta','lote','mtit','titulo','premio','premio2','fecha_et','fecha','precio_et','precio','colabora','lema'];
+let st=Object.assign({},EJEMPLO,{logos:[]});
+try{const s=JSON.parse(localStorage.getItem(KEY));if(s)Object.assign(st,s)}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){try{localStorage.setItem(KEY,JSON.stringify(Object.assign({},st,{logos:[]})))}catch(_){}}};
+
+// ---------------------------------------------------------------- colores y medidas (mm)
+const TEAL='#007d93',NAVY='#0d3b46',LIMA='#b5bd00',NAR='#d6964b',SUAVE='#5f7a80',FONDO='#eef6f6',CORTE='#9aa9ad',BLANCO='#ffffff';
+const PW=210,PH=297,COLS=2,ROWS=5,CW=99,CH=56,GX=(PW-COLS*CW)/2,GY=(PH-ROWS*CH)/2,STUB=22,PAD=3,PT=25.4/72;
+const FUENTES={R:[400,'normal','FiraSans-Regular.ttf'],I:[400,'italic','FiraSans-Italic.ttf'],SB:[600,'normal','FiraSans-SemiBold.ttf'],B:[700,'normal','FiraSans-Bold.ttf'],XB:[800,'normal','FiraSans-ExtraBold.ttf']};
+
+// ---------------------------------------------------------------- imágenes
+function loadImg(src){return new Promise((ok,ko)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=ko;i.src=src})}
+// Pasa cualquier imagen a PNG (máx. 1400 px) para el PDF, conservando la transparencia
+async function toPng(src){const i=await loadImg(src);const s=Math.min(1,1400/Math.max(i.naturalWidth||1,i.naturalHeight||1));const c=document.createElement('canvas');c.width=Math.max(1,Math.round((i.naturalWidth||300)*s));c.height=Math.max(1,Math.round((i.naturalHeight||100)*s));c.getContext('2d').drawImage(i,0,0,c.width,c.height);return c.toDataURL('image/png')}
+let COLE=null,EXTRA=[];
+async function prepLogos(){EXTRA=[];for(const [k,u] of st.logos.entries()){try{const el=await loadImg(u);EXTRA.push({el,url:u,ar:el.naturalHeight/el.naturalWidth,alias:'logo'+k+'_'+u.length})}catch(e){}}}
+
+// ---------------------------------------------------------------- «pintores»: el mismo dibujo sirve para la vista previa (canvas) y para el PDF
+function canvasPainter(ctx){return{
+  fill(h){ctx.fillStyle=h},
+  rect(x,y,w,h){ctx.fillRect(x,y,w,h)},
+  rrect(x,y,w,h,r){ctx.beginPath();ctx.roundRect(x,y,w,h,r);ctx.fill()},
+  font(f,size){const d=FUENTES[f];ctx.font=(d[1]==='italic'?'italic ':'')+d[0]+' '+(size*PT)+'px "Fira Sans"'},
+  text(s,x,y,f,size,align,h){this.font(f,size);ctx.fillStyle=h;ctx.textAlign=align||'left';ctx.textBaseline='alphabetic';ctx.fillText(s,x,y)},
+  width(s,f,size){this.font(f,size);return ctx.measureText(s).width},
+  img(im,x,y,w,h){ctx.drawImage(im.el,x,y,w,h)},
+  line(x1,y1,x2,y2,lw,h,dash){ctx.strokeStyle=h;ctx.lineWidth=lw;ctx.setLineDash(dash||[]);ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.stroke();ctx.setLineDash([])},
+  poly(pts,h){ctx.fillStyle=h;ctx.beginPath();pts.forEach((p,i)=>i?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1]));ctx.closePath();ctx.fill()}}}
+function pdfPainter(doc){return{
+  fill(h){doc.setFillColor(h)},
+  rect(x,y,w,h){doc.rect(x,y,w,h,'F')},
+  rrect(x,y,w,h,r){doc.roundedRect(x,y,w,h,r,r,'F')},
+  font(f,size){doc.setFont('Fira-'+f,'normal');doc.setFontSize(size)},
+  text(s,x,y,f,size,align,h){this.font(f,size);doc.setTextColor(h);doc.text(s,x,y,{align:align||'left'})},
+  width(s,f,size){this.font(f,size);return doc.getTextWidth(s)},
+  img(im,x,y,w,h){doc.addImage(im.url,'PNG',x,y,w,h,im.alias,'FAST')},
+  line(x1,y1,x2,y2,lw,h,dash){doc.setDrawColor(h);doc.setLineWidth(lw);doc.setLineDashPattern(dash||[],0);doc.line(x1,y1,x2,y2);doc.setLineDashPattern([],0)},
+  poly(pts,h){doc.setFillColor(h);const d=[];for(let i=1;i<pts.length;i++)d.push([pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1]]);doc.lines(d,pts[0][0],pts[0][1],[1,1],'F',true)}}}
+
+// estrellita de cuatro puntas, como las del cartel
+function sparkle(P,x,y,r,h){const pts=[];for(let i=0;i<64;i++){const a=i/64*2*Math.PI,c=Math.cos(a),s=Math.sin(a),k=Math.pow(Math.abs(c),3)+Math.pow(Math.abs(s),3);const rr=r*(0.18+0.82*k*k);pts.push([x+c*rr,y+s*rr])}P.poly(pts,h)}
+function fit(P,t,f,size,maxw){while(size>4&&P.width(t,f,size)>maxw)size-=0.1;return size}
+const pad=n=>String(n).padStart(Math.max(String(Math.floor(+st.hasta)||0).length,1),'0');
+
+// ---------------------------------------------------------------- una papeleta (x0, top = esquina superior izquierda de la celda)
+function papeleta(P,x0,top,num){
+  const n=pad(num),T=st,cy=top+CH/2;
+  let px=x0;
+  if(T.matriz){
+    const sx0=x0+PAD,sx1=x0+STUB-1.5,scx=(sx0+sx1)/2,mw=sx1-sx0;
+    // texto de la matriz en una o dos líneas
+    const mt=(T.mtit||'').toUpperCase().trim();
+    if(mt){let l1=mt,l2='';if(P.width(mt,'B',5.8)>mw){const w=mt.split(' ');let best=1,bd=1e9;for(let i=1;i<w.length;i++){const d=Math.abs(P.width(w.slice(0,i).join(' '),'B',5.8)-P.width(w.slice(i).join(' '),'B',5.8));if(d<bd){bd=d;best=i}}l1=w.slice(0,best).join(' ');l2=w.slice(best).join(' ')}
+      P.text(l1,scx,cy-11.0+(l2?0:1.2),'B',fit(P,l1,'B',5.8,mw),'center',TEAL);if(l2)P.text(l2,scx,cy-8.6,'B',fit(P,l2,'B',5.8,mw),'center',TEAL)}
+    P.text('Nº',scx,cy-2.6,'SB',6.2,'center',NAVY);
+    P.text(n,scx,cy+3.8,'XB',fit(P,n,'XB',17,mw),'center',NAVY);
+    P.fill(LIMA);P.rect(scx-5.5,cy+5.5,7,0.7);P.fill(NAR);P.rect(scx+2.5,cy+5.5,3,0.7);
+    if(T.fecha)P.text(T.fecha,scx,cy+12.0,'SB',fit(P,T.fecha,'SB',5.4,mw),'center',TEAL);
+    if(T.precio)P.text(T.precio,scx,cy+14.4,'SB',5.4,'center',TEAL);
+    sparkle(P,scx,top+PAD+2.0,1.1,LIMA);sparkle(P,scx,top+CH-PAD-1.6,0.9,NAR);
+    px=x0+STUB;P.line(px,top+2,px,top+CH-2,0.18,CORTE,[0.42,0.5]);
+  }
+  const bx0=T.matriz?px+3:x0+PAD+1.2,bx1=x0+CW-PAD,bw=bx1-bx0,by1=top+PAD,by0=top+CH-PAD;
+  P.fill(FONDO);P.rrect(bx0-1.2,by1,bw+1.2,by0-by1+0.6,2.2);
+  // logo del colegio y número
+  const lh=10,lw=lh/COLE.ar;P.img(COLE,bx0+0.6,by1+0.9,lw,lh);
+  const nw=P.width(n,'XB',11.5),pw=nw+8.6,ph=6,pxr=bx1-1.2,pyt=by1+1.6;
+  P.fill(NAVY);P.rrect(pxr-pw,pyt,pw,ph,ph/2);
+  P.text('Nº',pxr-pw+2.4,pyt+ph-1.95,'SB',6.2,'left',BLANCO);P.text(n,pxr-2.4,pyt+ph-1.75,'XB',11.5,'right',BLANCO);
+  P.fill(TEAL);P.rect(bx0-1.2,by1+lh+2.3,bw+1.2,0.8);
+  const cx=bx0+(bw-1.2)/2;
+  // bloque central: título, premio y detalle (se recoloca si falta alguno)
+  let y=by1+lh+9.0;
+  if(T.titulo){P.text(T.titulo,cx,y,'XB',fit(P,T.titulo,'XB',14.5,bw-6),'center',NAVY)}
+  y+=4.4;if(T.premio)P.text(T.premio,cx,y,'B',fit(P,T.premio,'B',8.6,bw-4),'center',TEAL);
+  y+=3.4;if(T.premio2)P.text(T.premio2,cx,y,'SB',fit(P,T.premio2,'SB',6.6,bw-4),'center',NAVY);
+  // caja fecha | precio
+  const hasF=!!(T.fecha||T.fecha_et),hasP=!!(T.precio||T.precio_et);
+  const boxh=10,boxt=y+2.2,boxx=bx0+1.0,boxw=bw-3.2;
+  if(hasF||hasP){P.fill(BLANCO);P.rrect(boxx,boxt,boxw,boxh,1.8);
+    const split=hasF&&hasP?boxx+boxw*0.64:(hasF?boxx+boxw:boxx);
+    if(hasF&&hasP)P.line(split,boxt+1.8,split,boxt+boxh-1.8,0.18,'#c9d6d8');
+    const lc=(boxx+split)/2,rc=(split+boxx+boxw)/2;
+    if(hasF){if(T.fecha_et)P.text(T.fecha_et,lc,boxt+3.0,'B',fit(P,T.fecha_et,'B',5.2,split-boxx-2),'center',TEAL);if(T.fecha)P.text(T.fecha,lc,boxt+boxh-3.2,'XB',fit(P,T.fecha,'XB',10.5,split-boxx-3),'center',NAVY);P.fill(LIMA);P.rect(lc-3.5,boxt+boxh-2.0,7,0.6)}
+    if(hasP){if(T.precio_et)P.text(T.precio_et,rc,boxt+3.0,'B',fit(P,T.precio_et,'B',5.2,boxx+boxw-split-2),'center',TEAL);if(T.precio)P.text(T.precio,rc,boxt+boxh-3.0,'XB',fit(P,T.precio,'XB',12.5,boxx+boxw-split-3),'center',NAVY);P.fill(NAR);P.rect(rc-3.0,boxt+boxh-2.0,6,0.6)}
+  }
+  // colabora con + logos de las entidades
+  const rb=by0-4.3;
+  if(EXTRA.length){let rh=6.4,gap=2.2;const txt=T.colabora||'';
+    const tw=txt?P.width(txt,'SB',6.6)+1.8:0,maxw=bw-4;
+    let lws=EXTRA.map(l=>Math.min(rh/l.ar,28));let tot=tw+lws.reduce((a,b)=>a+b,0)+gap*(EXTRA.length-1);
+    if(tot>maxw){const s=(maxw-tw-gap*(EXTRA.length-1))/(tot-tw-gap*(EXTRA.length-1));lws=lws.map(w=>w*s);tot=maxw}
+    let sx=cx-tot/2;if(txt){P.text(txt,sx,rb-rh*0.36,'SB',6.6,'left',TEAL);sx+=tw}
+    EXTRA.forEach((l,i)=>{const w=lws[i],h=Math.min(rh,w*l.ar);P.img(l,sx,rb-(rh+h)/2,w,h);sx+=w+gap})}
+  if(T.lema)P.text(T.lema,cx,by0-1.0,'I',fit(P,T.lema,'I',5.6,bw-4),'center',SUAVE);
+  sparkle(P,bx0+2.6,y-5.6,1.3,LIMA);sparkle(P,bx1-3.6,y-4.6,0.9,NAR);
+  if(EXTRA.length){sparkle(P,bx1-2.4,rb-3.6,1.1,LIMA);sparkle(P,bx0+2.2,rb-1.4,0.8,NAR)}else{sparkle(P,bx1-3,boxt+boxh+4,1.1,LIMA);sparkle(P,bx0+2.6,boxt+boxh+5,0.8,NAR)}
+}
+function marcas(P){const xs=[0,1,2].map(i=>GX+i*CW),ys=[0,1,2,3,4,5].map(j=>GY+j*CH),L=4,off=1,bot=GY+ROWS*CH,rt=GX+COLS*CW;
+  xs.forEach(x=>{P.line(x,GY-off,x,GY-off-L,0.09,'#000000');P.line(x,bot+off,x,bot+off+L,0.09,'#000000')});
+  ys.forEach(y=>{P.line(GX-off,y,GX-off-L,y,0.09,'#000000');P.line(rt+off,y,rt+off+L,y,0.09,'#000000')});
+  xs.forEach(x=>P.line(x,GY,x,bot,0.07,'#bfccd1'));ys.forEach(y=>P.line(GX,y,rt,y,0.07,'#bfccd1'))}
+function folio(P,nums,fi,ftot){nums.forEach((num,p)=>{const col=p%COLS,row=Math.floor(p/COLS);papeleta(P,GX+col*CW,GY+row*CH,num)});marcas(P);
+  P.text('Folio '+fi+' / '+ftot+'  ·  papeletas '+pad(nums[0])+'–'+pad(nums[nums.length-1]),PW-GX,PH-3,'R',6,'right',CORTE)}
+
+// ---------------------------------------------------------------- números y lotes
+function numeros(){const d=Math.floor(+st.desde),h=Math.floor(+st.hasta);if(!Number.isFinite(d)||!Number.isFinite(h)||d<0||h<d||h-d>=20000)return null;const a=[];for(let i=d;i<=h;i++)a.push(i);return a}
+function lotes(a){const L=Math.floor(+st.lote);if(!L||L<1||L>=a.length)return [a];const r=[];for(let i=0;i<a.length;i+=L)r.push(a.slice(i,i+L));return r}
+
+// ---------------------------------------------------------------- vista previa
+function preview(){if(!COLE)return;const a=numeros();
+  const c1=$('cv1'),k1=c1.width/CW,x1=c1.getContext('2d');x1.setTransform(1,0,0,1,0,0);x1.fillStyle='#fff';x1.fillRect(0,0,c1.width,c1.height);x1.setTransform(k1,0,0,k1,0,0);papeleta(canvasPainter(x1),0,0,a?a[0]:1);
+  const c2=$('cv2'),k2=c2.width/PW,x2=c2.getContext('2d');x2.setTransform(1,0,0,1,0,0);x2.fillStyle='#fff';x2.fillRect(0,0,c2.width,c2.height);x2.setTransform(k2,0,0,k2,0,0);
+  const P2=canvasPainter(x2);if(a)folio(P2,a.slice(0,10),1,Math.ceil(a.length/10));
+  if(!a){$('pageInfo').textContent='Revisa los números: el final tiene que ser mayor o igual que el inicial (como mucho 20.000 papeletas).';$('pageInfo').className='err';$('bTodo').disabled=true;$('lotes').innerHTML='';return}
+  $('pageInfo').className='';$('bTodo').disabled=false;
+  const fol=Math.ceil(a.length/10),ls=lotes(a);
+  $('pageInfo').textContent=a.length.toLocaleString('es-ES')+' papeletas, del '+pad(a[0])+' al '+pad(a[a.length-1])+': '+fol+(fol===1?' folio A4':' folios A4')+'. '+(st.matriz?'Con matriz.':'Sin matriz.')+' Así es el folio 1.';
+  $('bTodo').textContent=ls.length>1?'Descargar todo en un PDF ('+fol+' folios)':'Descargar PDF ('+fol+(fol===1?' folio)':' folios)');
+  $('lotes').innerHTML=ls.length>1?ls.map((l,i)=>'<div class="lote"><span>Lote '+(i+1)+' <small>'+pad(l[0])+'–'+pad(l[l.length-1])+'</small></span><button type="button" data-l="'+i+'">Descargar</button></div>').join(''):'';
+}
+
+// ---------------------------------------------------------------- PDF
+let fontsB64=null;
+async function fuentesPDF(){if(fontsB64)return fontsB64;fontsB64={};for(const [k,d] of Object.entries(FUENTES)){const b=new Uint8Array(await (await fetch(d[2])).arrayBuffer());let s='';for(let i=0;i<b.length;i+=0x8000)s+=String.fromCharCode.apply(null,b.subarray(i,i+0x8000));fontsB64[k]=btoa(s)}return fontsB64}
+const tick=()=>new Promise(r=>setTimeout(r,0));
+const slug=t=>(t||'sorteo').normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^A-Za-z0-9]+/g,'_').replace(/^_|_$/g,'').slice(0,40)||'sorteo';
+let busy=false;
+async function pdf(nums,btn){if(busy)return;busy=true;const old=btn.textContent;btn.disabled=true;const msg=$('msg');msg.className='';
+  try{const J=window.jspdf.jsPDF,fb=await fuentesPDF();const doc=new J({unit:'mm',format:'a4',compress:true});
+    for(const k in fb){doc.addFileToVFS('Fira-'+k+'.ttf',fb[k]);doc.addFont('Fira-'+k+'.ttf','Fira-'+k,'normal')}
+    doc.setProperties({title:(st.titulo||'Papeletas')+' · papeletas '+pad(nums[0])+'–'+pad(nums[nums.length-1]),author:'Pastoral · Salesianas Nervión'});
+    const P=pdfPainter(doc),all=numeros(),ftot=Math.ceil(all.length/10),f0=Math.floor(all.indexOf(nums[0])/10);
+    for(let i=0;i<nums.length;i+=10){if(i)doc.addPage();msg.textContent='Preparando el folio '+(i/10+1)+' de '+Math.ceil(nums.length/10)+'…';if(i%50===0)await tick();folio(P,nums.slice(i,i+10),f0+i/10+1,ftot)}
+    msg.textContent='Guardando…';await tick();
+    doc.save('Papeletas_'+slug(st.titulo)+'_'+pad(nums[0])+'-'+pad(nums[nums.length-1])+'.pdf');
+    msg.textContent='Listo: papeletas '+pad(nums[0])+'–'+pad(nums[nums.length-1])+' descargadas.';btn.classList.add('ok')}
+  catch(e){msg.textContent='No se ha podido crear el PDF ('+e.message+'). Vuelve a intentarlo.';msg.className='err'}
+  btn.disabled=false;btn.textContent=old;busy=false}
+$('bTodo').onclick=e=>{const a=numeros();if(a)pdf(a,e.currentTarget)};
+$('lotes').onclick=e=>{const b=e.target.closest('button');if(!b)return;const a=numeros();if(a)pdf(lotes(a)[+b.dataset.l],b)};
+
+// ---------------------------------------------------------------- formulario
+function fill(){CAMPOS.forEach(k=>{$(k).value=st[k]??''});$('matriz').checked=!!st.matriz}
+CAMPOS.forEach(k=>$(k).addEventListener('input',()=>{st[k]=$(k).value;save();preview()}));
+$('matriz').addEventListener('change',()=>{st.matriz=$('matriz').checked;$('mtit').disabled=!st.matriz;save();preview()});
+function renderLogos(){$('logos').innerHTML=st.logos.map((u,i)=>'<span class="logo"><img src="'+u+'" alt="Logo '+(i+1)+'"><button type="button" data-i="'+i+'" aria-label="Quitar logo '+(i+1)+'">×</button></span>').join('')}
+$('logos').onclick=async e=>{const b=e.target.closest('button');if(!b)return;st.logos.splice(+b.dataset.i,1);save();renderLogos();await prepLogos();preview()};
+$('fLogo').onchange=async e=>{for(const f of e.target.files){try{const u=await new Promise((ok,ko)=>{const r=new FileReader();r.onload=()=>ok(r.result);r.onerror=ko;r.readAsDataURL(f)});st.logos.push(await toPng(u))}catch(_){$('msg').textContent='No se ha podido leer «'+f.name+'».'}}
+  e.target.value='';save();renderLogos();await prepLogos();preview()};
+$('bEjemplo').onclick=async()=>{Object.assign(st,EJEMPLO);try{st.logos=[await toPng('logo_redmadre.png')]}catch(_){}save();fill();renderLogos();await prepLogos();preview()};
+$('bLimpiar').onclick=()=>{['mtit','titulo','premio','premio2','fecha','precio','lema'].forEach(k=>st[k]='');save();fill();preview()};
+$('f').addEventListener('submit',e=>e.preventDefault());
+
+(async()=>{fill();$('mtit').disabled=!st.matriz;renderLogos();
+  try{await Promise.all(['400 10px "Fira Sans"','italic 400 10px "Fira Sans"','600 10px "Fira Sans"','700 10px "Fira Sans"','800 10px "Fira Sans"'].map(f=>document.fonts.load(f)))}catch(e){}
+  const lc=await loadImg('logo.png');COLE={el:lc,url:await toPng('logo.png'),ar:lc.naturalHeight/lc.naturalWidth,alias:'cole'};
+  await prepLogos();preview()})();
+if('serviceWorker' in navigator&&location.protocol==='https:')addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+}
+</script>
+</body>
+</html>
