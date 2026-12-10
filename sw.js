@@ -1,5 +1,5 @@
 // Cambia la versión cuando modifiques index.html para que los móviles cojan la nueva.
-const CACHE_NAME = 'pastoral-claustro-v7';
+const CACHE_NAME = 'pastoral-claustro-v8';
 const ARCHIVOS = [
   './',
   './index.html',

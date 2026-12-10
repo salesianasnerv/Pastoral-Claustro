@@ -44,6 +44,8 @@ header h1:focus{background:var(--paper);border-radius:6px}
 button{font:inherit;cursor:pointer;border-radius:10px;border:2px solid var(--teal);background:#fff;color:var(--navy);min-height:44px;padding:6px 14px;font-weight:600}
 button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--nar);outline-offset:2px}
 button.on{background:var(--teal);color:#fff}
+.papel{display:inline-flex;align-items:center;min-height:44px;padding:6px 14px;border-radius:10px;background:#ee712a;color:#fff;font-weight:700;text-decoration:none}.papel:hover{background:#d35a15}
+body.proy .papel{display:none}
 main{flex:1;display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:0;min-height:0}
 body.proy main{grid-template-columns:minmax(0,1fr)}
 body.proy aside{display:none}
@@ -123,7 +125,7 @@ body.proy .lastwin{display:flex}
 #printArea{display:none}
 @media print{@page{size:A4;margin:0}body>*{display:none!important}#printArea{display:block!important}#printArea img{width:210mm;height:297mm;display:block}}
 @media(max-width:860px){main{grid-template-columns:minmax(0,1fr)}aside{border-left:0;border-top:1px solid #c9d6d8;overflow:visible}.stage{min-height:min(560px,calc(100svh - 120px))}}
-@media(max-width:600px){header{gap:8px 12px;padding:8px 12px;border-bottom-width:4px}header img{height:40px}header h1{flex-basis:100%;order:3;font-size:24px}.hbtns{margin-left:auto;gap:6px}.hbtns button{min-height:38px;padding:4px 10px;font-size:13px}.go{padding:10px 34px;min-height:56px}.modes button{font-size:14px;padding:4px 10px}aside{padding:14px}}
+@media(max-width:600px){header{gap:8px 12px;padding:8px 12px;border-bottom-width:4px}header img{height:40px}header h1{flex-basis:100%;order:3;font-size:24px}.hbtns{margin-left:auto;gap:6px}.hbtns button,.papel{min-height:38px;padding:4px 10px;font-size:13px}.go{padding:10px 34px;min-height:56px}.modes button{font-size:14px;padding:4px 10px}aside{padding:14px}}
 @media(max-height:500px) and (orientation:landscape){header{padding:4px 12px}header img{height:34px}header h1{font-size:22px;flex-basis:auto}.hbtns button{min-height:34px;padding:2px 10px;font-size:13px}.stage{min-height:calc(100svh - 50px);gap:8px;padding:10px}.prize{font-size:20px}}
 @media(prefers-reduced-motion:reduce){.lights i,.ball.roll,.reel.win{animation:none}}
 </style>
@@ -133,6 +135,7 @@ body.proy .lastwin{display:flex}
   <img src="{{LOGO}}" alt="Salesianas Nervión · Sevilla. Escuelas Salesianas María Auxiliadora">
   <h1 id="titulo" contenteditable="true" spellcheck="false" title="Pulsa para cambiar el título">Sorteo de Navidad</h1>
   <div class="hbtns">
+    <a class="papel" href="../papeletas/">Generar papeletas</a>
     <button id="bSonido" class="on" aria-pressed="true">Sonido</button>
     <button id="bProy" aria-pressed="false">Modo proyección</button>
     <button id="bFull">Pantalla completa</button>
